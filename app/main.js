@@ -32,6 +32,7 @@ import { pauseMenu } from './utils/pauseMenu.js'
 import defaultSettings from './utils/defaultSettings.js'
 import StatusMessages from './utils/statusMessages.js'
 import DisplayManager from './utils/displayManager.js'
+import { getSleepOverride } from './utils/sleepSchedule.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -74,6 +75,8 @@ nativeTheme.on('updated', function theThemeHasChanged () {
 let microbreakIdeas
 let breakIdeas
 let extendedBreakIdeas
+let prepareSleepIdeas
+let goSleepIdeas
 let breakPlanner
 let appIcon = null
 let autostartManager = null
@@ -860,7 +863,15 @@ function startMicrobreak () {
   const modalPath = 'file://' + join(__dirname, '/microbreak.html')
   microbreakWins = []
 
-  const idea = nextIdea || (settings.get('ideas') ? microbreakIdeas.randomElement : [''])
+  const sleepOverride = getSleepOverride(settings)
+  const sleepIdeas = sleepOverride
+    ? (sleepOverride.mode === 'go-sleep' ? goSleepIdeas : prepareSleepIdeas)
+    : null
+  const windowColor = sleepOverride ? sleepOverride.color : settings.get('miniBreakColor')
+  const sleepIdea = sleepIdeas ? sleepIdeas.randomElement : null
+  const idea = sleepIdea
+    ? (Array.isArray(sleepIdea) ? (sleepIdea[0] ? `${sleepIdea[0]}: ${sleepIdea[1]}` : sleepIdea[1]) : sleepIdea)
+    : (nextIdea || (settings.get('ideas') ? microbreakIdeas.randomElement : ['']))
   nextIdea = null
   lastBreak = { type: 'mini', idea }
 
@@ -893,7 +904,7 @@ function startMicrobreak () {
     }
     return [idea, startTime, breakDuration, strictMode,
       postponable, postponableDurationPercent,
-      calculateBackgroundColor(settings.get('miniBreakColor')), danger, settings.get('breakHealthMode')]
+      calculateBackgroundColor(windowColor), danger, settings.get('breakHealthMode')]
   })
 
   const contentDisplayId = displayManager.getContentDisplayId()
@@ -913,7 +924,7 @@ function startMicrobreak () {
       backgroundThrottling: false,
       transparent: !showBreaksAsRegularWindows,
       ...getBlurredBackgroundWindowOptions(),
-      backgroundColor: calculateBackgroundColor(settings.get('miniBreakColor')),
+      backgroundColor: calculateBackgroundColor(windowColor),
       skipTaskbar: !showBreaksAsRegularWindows,
       focusable: showBreaksAsRegularWindows,
       alwaysOnTop: !showBreaksAsRegularWindows,
@@ -1029,9 +1040,14 @@ function startBreak () {
   const modalPath = 'file://' + join(__dirname, '/break.html')
   breakWins = []
 
-  const currentIdeas = breakPlanner.isLongBreak ? extendedBreakIdeas : breakIdeas
-  const defaultNextIdea = settings.get('ideas') ? currentIdeas.randomElement : ['', '']
-  const idea = nextIdea ? (nextIdea.map((val, index) => val || defaultNextIdea[index])) : defaultNextIdea
+  const sleepOverride = getSleepOverride(settings)
+  const sleepIdeas = sleepOverride
+    ? (sleepOverride.mode === 'go-sleep' ? goSleepIdeas : prepareSleepIdeas)
+    : null
+  const windowColor = sleepOverride ? sleepOverride.color : settings.get('mainColor')
+  const currentIdeas = sleepIdeas || (breakPlanner.isLongBreak ? extendedBreakIdeas : breakIdeas)
+  const defaultNextIdea = (sleepIdeas || settings.get('ideas')) ? currentIdeas.randomElement : ['', '']
+  const idea = sleepIdeas ? defaultNextIdea : (nextIdea ? (nextIdea.map((val, index) => val || defaultNextIdea[index])) : defaultNextIdea)
   nextIdea = null
   lastBreak = { type: breakPlanner.isLongBreak ? 'long' : 'regular', idea }
 
@@ -1064,7 +1080,7 @@ function startBreak () {
     }
     return [idea, startTime, breakDuration, strictMode,
       postponable, postponableDurationPercent,
-      calculateBackgroundColor(settings.get('mainColor')), danger, settings.get('breakHealthMode')]
+      calculateBackgroundColor(windowColor), danger, settings.get('breakHealthMode')]
   })
 
   const contentDisplayId = displayManager.getContentDisplayId()
@@ -1084,7 +1100,7 @@ function startBreak () {
       backgroundThrottling: false,
       transparent: !showBreaksAsRegularWindows,
       ...getBlurredBackgroundWindowOptions(),
-      backgroundColor: calculateBackgroundColor(settings.get('mainColor')),
+      backgroundColor: calculateBackgroundColor(windowColor),
       skipTaskbar: !showBreaksAsRegularWindows,
       focusable: showBreaksAsRegularWindows,
       alwaysOnTop: !showBreaksAsRegularWindows,
@@ -1382,6 +1398,8 @@ function loadIdeas () {
   breakIdeas = new IdeasLoader(longBreakIdeasData).ideas()
   microbreakIdeas = new IdeasLoader(miniBreakIdeasData).ideas()
   extendedBreakIdeas = new IdeasLoader(settings.get('longBreakIdeas')).ideas()
+  prepareSleepIdeas = new IdeasLoader(settings.get('prepareSleepIdeas')).ideas()
+  goSleepIdeas = new IdeasLoader(settings.get('goSleepIdeas')).ideas()
 }
 
 function pauseBreaks (milliseconds) {
@@ -1477,6 +1495,18 @@ function updateTray () {
     if (newTrayIconPath !== currentTrayIconPath) {
       appIcon.setImage(newTrayIconPath)
       currentTrayIconPath = newTrayIconPath
+    }
+
+    if (process.platform === 'darwin') {
+      const trayTitle = settings.get('trayIconStyle') === 'time'
+        ? new StatusMessages({
+          breakPlanner,
+          settings,
+          i18next,
+          humanizeDuration
+        }).trayTitle
+        : ''
+      appIcon.setTitle(trayTitle)
     }
 
     const newTrayMenuTemplate = getTrayMenuTemplate()

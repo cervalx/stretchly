@@ -1,1 +1,1 @@
-AGENTS.md
+compile on GitHub only, no local toolchain

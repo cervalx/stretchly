@@ -341,6 +341,52 @@ class BreaksPlanner extends EventEmitter {
     return null
   }
 
+  get timeToNextBreaks () {
+    const result = { microbreak: null, break: null, longBreak: null }
+    if (!this.scheduler || this.isPaused || this.dndManager.isOnDnd || this.appExclusionsManager.isSchedulerCleared) {
+      return result
+    }
+    const nextTime = this.timeToNextBreak
+    if (nextTime === null) return result
+
+    const shouldMicrobreak = this.settings.get('microbreak')
+    const shouldBreak = this.settings.get('break')
+    const shouldLongBreak = this.settings.get('longBreak')
+    const ref = this.scheduler.reference
+    const microbreakInterval = this.settings.get('microbreakInterval')
+    const microbreakDuration = this.settings.get('microbreakDuration')
+
+    if (shouldLongBreak) {
+      result.longBreak = Math.max(0, this.nextLongBreakAt - Date.now())
+    }
+
+    if (ref === 'startMicrobreak' || ref === 'startMicrobreakNotification') {
+      if (shouldMicrobreak) result.microbreak = nextTime
+      if (shouldBreak) {
+        const breakInterval = this.settings.get('breakInterval') + 1
+        const remainingCycles = breakInterval - (this.breakNumber % breakInterval)
+        result.break = nextTime + remainingCycles * (microbreakDuration + microbreakInterval)
+      }
+    } else if (ref === 'startBreak' || ref === 'startBreakNotification') {
+      if (shouldBreak) {
+        if (!this.isLongBreak) {
+          result.break = nextTime
+        } else {
+          const breakInterval = this.settings.get('breakInterval') + 1
+          result.break = nextTime + this.settings.get('longBreakDuration') +
+            (shouldMicrobreak
+              ? breakInterval * (microbreakInterval + microbreakDuration) - microbreakDuration
+              : microbreakInterval * breakInterval)
+        }
+      }
+      if (shouldMicrobreak) {
+        result.microbreak = nextTime + this.breakDuration + microbreakInterval
+      }
+    }
+
+    return result
+  }
+
   get _progressInterval () {
     if (!this.scheduler) return null
     const { reference, delay } = this.scheduler

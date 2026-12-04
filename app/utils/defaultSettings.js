@@ -1,5 +1,7 @@
 import defaultBreakIdeas from './defaultBreakIdeas.js'
 import defaultMicrobreakIdeas from './defaultMicrobreakIdeas.js'
+import defaultPrepareSleepIdeas from './defaultPrepareSleepIdeas.js'
+import defaultGoSleepIdeas from './defaultGoSleepIdeas.js'
 import { insideFlatpak, insideWindowsStore, insideSnap, insideWindowsPortable } from './utils.js'
 
 export default {
@@ -31,6 +33,10 @@ export default {
   breakPostponableDurationPercent: 30,
   mainColor: '#478484',
   miniBreakColor: '#478484',
+  prepareSleepHour: 18,
+  goSleepHour: 20,
+  prepareSleepColor: '#C26A1B',
+  goSleepColor: '#A63434',
   transparentMode: false,
   blurredBackground: false,
   opacity: 0.9,
@@ -63,6 +69,8 @@ export default {
   checkNewVersion: true,
   breakIdeas: defaultBreakIdeas,
   microbreakIdeas: defaultMicrobreakIdeas,
+  prepareSleepIdeas: defaultPrepareSleepIdeas,
+  goSleepIdeas: defaultGoSleepIdeas,
   showBreaksAsRegularWindows: false,
   appExclusions: [],
   appExclusionsCheckInterval: 2000,

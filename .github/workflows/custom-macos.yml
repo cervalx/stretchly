@@ -2,6 +2,9 @@ name: Custom macOS build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - alternating-message-groups
 
 permissions:
   contents: read
