@@ -36,7 +36,7 @@ describe('StatusMessages 3-break countdowns', () => {
       humanizeDuration
     })
 
-    assert.equal(status.trayTitle, '10m | 32m | 3h')
+    assert.equal(status.trayTitle, '10m 32m 3h')
     const lines = status.trayMessage.split('\n')
     assert.equal(lines.length, 3)
     assert.ok(lines[0].startsWith('Next Mini break'))

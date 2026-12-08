@@ -77,7 +77,7 @@ class StatusMessages {
     return [breaks.microbreak, breaks.break, breaks.longBreak]
       .filter(ms => ms !== null && ms !== undefined)
       .map(formatCompactDuration)
-      .join(' | ')
+      .join(' ')
   }
 }
 

@@ -660,7 +660,9 @@ function trayIconPath () {
     inverted: useDarkColors,
     darkMode: useDarkColors,
     platform: process.platform,
-    trayIconStyle: settings.get('trayIconStyle'),
+    trayIconStyle: process.platform === 'darwin' && settings.get('trayIconStyle') === 'time'
+      ? 'default'
+      : settings.get('trayIconStyle'),
     timeToBreak: minutesRemaining(breakPlanner.timeToNextBreak),
     percentage: breakPlanner.progressPercentage,
     reference: breakPlanner.scheduler.reference
