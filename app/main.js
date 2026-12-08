@@ -1,5 +1,5 @@
 import {
-  app, nativeTheme, BrowserWindow, Menu, ipcMain,
+  app, nativeTheme, nativeImage, BrowserWindow, Menu, ipcMain,
   screen, shell, dialog, globalShortcut, Tray,
   powerMonitor
 } from 'electron'
@@ -1478,8 +1478,19 @@ function updateTray () {
   }
 
   if (settings.get('showTrayIcon')) {
+    const trayTitle = process.platform === 'darwin' && settings.get('trayIconStyle') === 'time'
+      ? new StatusMessages({
+        breakPlanner,
+        settings,
+        i18next,
+        humanizeDuration
+      }).trayTitle
+      : ''
+    const newTrayIconPath = trayTitle ? '' : trayIconPath()
+
     if (!appIcon) {
-      appIcon = new Tray(trayIconPath())
+      appIcon = new Tray(newTrayIconPath || nativeImage.createEmpty())
+      currentTrayIconPath = newTrayIconPath
       appIcon.on('double-click', () => {
         createPreferencesWindow()
       })
@@ -1493,21 +1504,12 @@ function updateTray () {
 
     updateToolTip()
 
-    const newTrayIconPath = trayIconPath()
     if (newTrayIconPath !== currentTrayIconPath) {
-      appIcon.setImage(newTrayIconPath)
+      appIcon.setImage(newTrayIconPath || nativeImage.createEmpty())
       currentTrayIconPath = newTrayIconPath
     }
 
     if (process.platform === 'darwin') {
-      const trayTitle = settings.get('trayIconStyle') === 'time'
-        ? new StatusMessages({
-          breakPlanner,
-          settings,
-          i18next,
-          humanizeDuration
-        }).trayTitle
-        : ''
       appIcon.setTitle(trayTitle)
     }
 
