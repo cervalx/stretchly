@@ -68,6 +68,16 @@ describe('naturalBreaksManager', function () {
     naturalBreaksManager.timer.should.be.equal(timer)
   })
 
+  it('returns 0ms when system idle time is 0 seconds and scales positive seconds to ms', () => {
+    const activeManager = new NaturalBreaksManager(settings, () => 0)
+    activeManager.idleTime.should.be.equal(0)
+    activeManager.stop()
+
+    const idleManager = new NaturalBreaksManager(settings, () => 45)
+    idleManager.idleTime.should.be.equal(45000)
+    idleManager.stop()
+  })
+
   afterEach(async () => {
     naturalBreaksManager.stop()
     naturalBreaksManager = null

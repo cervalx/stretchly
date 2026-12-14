@@ -209,6 +209,15 @@ window.onload = async (e) => {
     }
   })
 
+  document.querySelectorAll('input[type="color"]').forEach(colorInput => {
+    colorInput.value = settings[colorInput.name]
+    if (!eventsAttached) {
+      colorInput.onchange = (event) => {
+        window.settings.saveSettings(colorInput.name, event.target.value)
+      }
+    }
+  })
+
   document.querySelector('#language').value = settings.language
   if (!eventsAttached) {
     document.querySelector('#language').onchange = (event) => {

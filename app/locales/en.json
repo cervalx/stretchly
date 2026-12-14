@@ -82,6 +82,8 @@
       "coffeeKisses": "Coffee kisses",
       "morningSwim": "Morning swim",
       "transparentMode": "Enable transparency",
+      "prepareSleepColor": "Prepare-sleep color (18:00+)",
+      "goSleepColor": "Go-sleep color (20:00+)",
       "sounds": "Sounds:",
       "enableSounds": "Enable sounds",
       "crystalGlass": "Crystal glass",
