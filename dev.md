@@ -1,8 +1,8 @@
 # Development Notes
 
-## Compile on GitHub (Rust / Tauri macOS Apple Silicon)
+## Compile on GitHub (macOS Apple Silicon)
 
-Push `alternating-message-groups` to GitHub — [custom-macos.yml](.github/workflows/custom-macos.yml) runs `cargo test` and builds the lightweight Rust/Tauri `.dmg` automatically on `macos-latest`:
+Push `alternating-message-groups` to GitHub — [custom-macos.yml](.github/workflows/custom-macos.yml) triggers automatically on push:
 
 ```sh
 git push
